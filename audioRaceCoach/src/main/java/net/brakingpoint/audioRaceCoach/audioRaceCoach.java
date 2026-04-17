@@ -7,11 +7,13 @@ import java.util.Properties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+
 import net.brakingpoint.telemetryInterfaces.*;
 import net.brakingpoint.trackInfo.*;
 import net.brakingpoint.coachingHelpers.*;
 import net.brakingpoint.forza.*;
 import net.brakingpoint.ACC.*;
+import net.brakingpoint.speech.*;
 
 import net.brakingpoint.audio.*;
 
@@ -21,6 +23,10 @@ public class audioRaceCoach {
     private static String DATfilename  = "";
     private static String dumpFilename = "";
     private static final Logger logger = LogManager.getLogger(audioRaceCoach.class);
+    
+    private static VoiceCoach voiceCoach = new VoiceCoach();
+    
+    
     
     public static void main(String[] args) throws IOException {
         
@@ -65,6 +71,10 @@ public class audioRaceCoach {
         boolean soundUnder = Boolean.parseBoolean(prop.getProperty("sound.under", "false"));
         boolean soundOver = Boolean.parseBoolean(prop.getProperty("sound.over", "false"));
             boolean soundBrake = Boolean.parseBoolean(prop.getProperty("sound.brake", "false"));
+            
+            boolean sayPitBoard =Boolean.parseBoolean(prop.getProperty("say.pitboard", "true")); 
+            boolean sayCornerScore =Boolean.parseBoolean(prop.getProperty("say.cornerscore", "true")); 
+        
                 
         AudioMixer mixer = null;
         try {
@@ -87,6 +97,20 @@ public class audioRaceCoach {
         InetAddress echoAddress = InetAddress.getByName(echoAddr);
 
         logger.info("Relay started: Listening on " + listenPort + " -> Forwarding to " + echoAddr + ":" + echoPort);
+        
+        try {
+            String text = "Comm check!";
+
+            voiceCoach.say(text);
+            
+            
+        } catch (Exception e) {
+            logger.error("Speech failed: " + e.getMessage());
+        
+        }
+        
+        
+        
         ACCConnectionManager  accMgr = new ACCConnectionManager();
         //accMgr.startConnectionLoop(xbox);
 
@@ -150,6 +174,9 @@ public class audioRaceCoach {
                             
                 // 5. Log the state (Optional, for debugging the 'Push')
                 coachPhysics.analyzeDrivingStyle(snapshot);
+                if (cf.getLapBoard() != "" && sayPitBoard) {
+                    voiceCoach.say(cf.getLapBoard());
+                }
             }
             else {
                 mixer.setHissVolume(0);
