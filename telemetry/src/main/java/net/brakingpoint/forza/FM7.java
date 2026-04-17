@@ -137,11 +137,27 @@ int Gear;
       
       if (raceLap !=LapNumber0) { // new lap
         System.out.println("Lap Number: " +LapNumber0 + ", raceLap: " + raceLap + ", newFile: " + newFile);
+        
+        if (LastLap > 0) {
+          lapBoard = String.format("Lap %d, P%d, %7.1f, %s",
+            raceLap,
+            RacePosition,
+            LastLap,
+            LastLap == BestLap? "green": ""
+          );
+        }
+        else {
+          lapBoard = String.format("Good luck out there starting P%d", RacePosition);
+        }
+        
+        
+        
         raceLap = LapNumber0;
         brakeEventCounter = 0;
         offThrottleCounter = 0;
         lapStartDistance = DistanceTraveled;
       }
+      else lapBoard = "";
       if (DistanceTraveled > 0) {
         LapDistance= DistanceTraveled - lapStartDistance;
       }
