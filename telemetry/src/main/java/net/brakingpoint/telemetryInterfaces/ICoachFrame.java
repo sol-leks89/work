@@ -5,4 +5,5 @@ public interface ICoachFrame {
     boolean LogThisPacket();
     int getCarOrdinal();
     int getTrackOrdinal();
+    String getLapBoard();
 }
