@@ -198,6 +198,8 @@ public abstract class forza  implements iTelemetry {
     // Number of cylinders in the engine
         
     int NumCylinders;
+    
+    protected String lapBoard = "";
         
     public forza(byte[] ba) {
         int i = 0;
@@ -419,5 +421,7 @@ public abstract class forza  implements iTelemetry {
         return timestamp.toString();
             
     }
-            
+    public String getLapBoard() {
+        return lapBoard;
+    }
 }
