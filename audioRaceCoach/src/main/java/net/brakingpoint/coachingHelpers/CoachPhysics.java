@@ -19,7 +19,11 @@ public class CoachPhysics {
     private final ObjectMapper mapper = new ObjectMapper();
 
     private List<BrakingZone> trackMap;
-    private int nextZoneIndex = 0;
+    private int nextZoneIndex = 0;      // The "Scout" for shouldChirp
+    private int scoringZoneIndex = 0;   // The "Clean-up" for physics scoring
+    private double distanceToNextApex = 0;
+    private static boolean startChirp = false;
+    
     private boolean lapSavePending = false;
     private boolean logZoneStart = true;
     
@@ -29,7 +33,9 @@ public class CoachPhysics {
     private final int SUSTAINED_PACKET_THRESHOLD = 10;
     private final float G_WINDOW_TOLERANCE = 0.06f;
     private final float LAT_RESET_THRESHOLD = 0.5f; 
-    private final double IMPACT_G_JUMP_CUTOFF = 3.5; // effectively disable the threshold.
+    private final double IMPACT_G_JUMP_CUTOFF = 3.5; 
+    private final int APEX_WINDOW = 100;
+    private final int STRAIGHTAWAY = 300;
 
     // Dynamic Accumulators
     private int sustainedLongCount = 0;
@@ -39,6 +45,18 @@ public class CoachPhysics {
     private float pendingHighLat = 0.0f;
     private float lapLatSum = 0.0f;
     private int lapLatValidEvents = 0;
+
+    // Blending & Scoring State
+    private float lastBrakeBlendScore = 0.0f;
+    private float lastThrottleBlendScore = 0.0f;
+    private float entryGSumSum = 0.0f;
+    private int entrySampleCount = 0;
+    private float exitGSumSum = 0.0f;
+    private int exitSampleCount = 0;
+    private boolean isRecordingEntry = false;
+    private boolean isRecordingExit = false;
+
+    private String sayCornerScore = "";
 
     // Limits & Profile Data
     private final double limitUnderDriven;
@@ -97,24 +115,21 @@ public class CoachPhysics {
     public void updateGripLimits(TelemetrySnapshot snapshot) {
         float currentLongG = Math.abs(snapshot.gLong()) / (float)G_TO_MS2;
         float currentLatG = Math.abs(snapshot.gLat()) / (float)G_TO_MS2;
-        double bodySlip = Math.abs(calculateBodySlip(snapshot));
+        double slipPct = calculateSlipPercentage(snapshot);
 
-        // 1. BRAKING LOGIC (Longitudinal)
+        // 1. BRAKING LOGIC
         if (snapshot.brake() > limitBrakeThreshold) {
             sustainedLongCount++;
             pendingHighLong += currentLongG;
         }
 
-        // 2. CORNERING LOGIC (Lateral)
-        // Reset counters if we are on a straight to ensure "sustained" means a single corner
+        // 2. CORNERING LOGIC
         if (currentLatG < LAT_RESET_THRESHOLD) {
             sustainedLatCount = 0;
             pendingHighLat = 0.0f;
         }
 
-        // Filter for valid cornering (Ignore shunts/slides)
-        // Only consider Gs if we aren't sliding past our overdriven limit
-        if (currentLatG > 0.7f && bodySlip < limitOverDriven) {
+        if (currentLatG > 0.7f && slipPct < limitOverDriven) {
             if (Math.abs(currentLatG - pendingHighLat) < G_WINDOW_TOLERANCE) {
                 sustainedLatCount++;
             } else {
@@ -122,46 +137,115 @@ public class CoachPhysics {
                 sustainedLatCount = 0;
             }
 
-            // If Gs are sustained, we mark this as a valid peak for the lap
             if (sustainedLatCount == SUSTAINED_PACKET_THRESHOLD) {
-                // Final safety: don't let a single impact jump the G-limit by more than the cutoff
                 if (pendingHighLat < learnedMaxLatG + IMPACT_G_JUMP_CUTOFF) {
                     lapLatSum += pendingHighLat;
                     lapLatValidEvents++;
                 }
             }
         }
+
+        // 3. BLENDING ANALYSIS
+        processBlending(snapshot);
+    }
+
+    public void processBlending(TelemetrySnapshot snapshot) {
+        if (trackMap == null || nextZoneIndex >= trackMap.size()) return;
+        
+        double currentLatG = Math.abs(snapshot.gLat()) / G_TO_MS2;
+        double currentLongG = Math.abs(snapshot.gLong()) / G_TO_MS2;
+        double gSum = Math.sqrt(Math.pow(currentLatG, 2) + Math.pow(currentLongG, 2));
+        double efficiency = Math.min(gSum / learnedMaxLatG, 1.1);
+        double slipPct = calculateSlipPercentage(snapshot);
+        // if we are beyond the apex...
+        BrakingZone priorZone = trackMap.get(scoringZoneIndex);
+        if ((scoringZoneIndex != nextZoneIndex) 
+            || (snapshot.distance() > priorZone.getLocationMeters()  + APEX_WINDOW && scoringZoneIndex == trackMap.size()-1)) {
+            BrakingZone curZone = trackMap.get(nextZoneIndex);
+                        
+            // if throttle is pinned and we are  beyond the apex or we are within 50 meters of the next apex, finalize the scoring
+            if ((snapshot.distance() > priorZone.getLocationMeters() + APEX_WINDOW && snapshot.throttle() > 0.9)  
+                || snapshot.distance() > curZone.getLocationMeters() - APEX_WINDOW) {
+                finalizeScores(trackMap.get(scoringZoneIndex).getId());
+                scoringZoneIndex = nextZoneIndex;
+            }
+        }
+        
+        BrakingZone activeZone = trackMap.get(scoringZoneIndex);
+        double apexDist = (double) activeZone.getLocationMeters();
+        double currentDist = (double) snapshot.distance();
+        
+        if (currentDist < apexDist) {
+            // ENTRY PHASE
+            if (snapshot.brake() > limitBrakeThreshold || currentLatG > 0.4) {
+                isRecordingEntry = true;
+                double frameScore = (slipPct > limitOverDriven) ? efficiency * 0.5 : efficiency;
+                entryGSumSum += (float) frameScore;
+                entrySampleCount++;
+            }
+        } else {
+            // EXIT PHASE
+            isRecordingEntry = false; 
+            if (snapshot.throttle() > 0.05 && snapshot.throttle() < 0.98) {
+                isRecordingExit = true;
+                double frameScore = (slipPct > limitOverDriven) ? efficiency * 0.4 : efficiency;
+                exitGSumSum += (float) frameScore;
+                exitSampleCount++;
+            }
+        }
+    }
+    
+    private void finalizeScores(String zoneId) {
+        lastBrakeBlendScore = (entrySampleCount > 5) ? (entryGSumSum / (float)entrySampleCount) * 100.0f : 0.0f;
+        lastThrottleBlendScore = (exitSampleCount > 5) ? (exitGSumSum / (float)exitSampleCount) * 100.0f : 0.0f;
+        
+        logger.info(String.format("Zone %s | Brake: %.1f%% | Throttle: %.1f%%", 
+                    zoneId, (double)lastBrakeBlendScore, (double)lastThrottleBlendScore));
+        this.sayCornerScore = String.format("T%d brake %.0f percent",
+            scoringZoneIndex + 1,
+            (double)lastBrakeBlendScore);
+        
+        if (lastThrottleBlendScore != 0) {
+            this.sayCornerScore = String.format("%s throttle %.0f percent", 
+                this.sayCornerScore,
+                lastThrottleBlendScore
+            );
+        }
+                                        
+                                        
+        
+        entryGSumSum = 0.0f; entrySampleCount = 0;
+        exitGSumSum = 0.0f; exitSampleCount = 0;
+        isRecordingEntry = false;
+        isRecordingExit = false;
+    }
+
+    public double calculateSlipPercentage(TelemetrySnapshot snapshot) {
+        if (snapshot.speed() < 1.0f) return 0.0;
+        // Approximation: Tan of the angle between longitudinal and lateral velocity
+        // multiplied by 100 to convert to a percentage comparable to 6-10% limits.
+        return Math.abs(Math.tan(Math.atan2(snapshot.vX(), snapshot.vZ()))) * 100.0;
     }
 
     public boolean shouldChirp(TelemetrySnapshot snapshot, float reactionTime) {
-        // Lap End / Start Detection
         if (snapshot.distance() < 10.0) {
             if (lapSavePending) {
                 nextZoneIndex = 0;
+                startChirp = false;
                 
-                // Update Longitudinal (Braking) via EMA
                 if (sustainedLongCount > SUSTAINED_PACKET_THRESHOLD) {
                     float lapLongAverage = pendingHighLong / (float)sustainedLongCount;
                     learnedMaxLongG = (learnedMaxLongG * 0.3f) + (lapLongAverage * 0.7f);
-                    logger.info(String.format("Lap End - New Max Brake G: %7.2f", learnedMaxLongG));
                 }
 
-                // Update Lateral (Cornering) via EMA
                 if (lapLatValidEvents > 0) {
                     float lapLatAverage = lapLatSum / (float)lapLatValidEvents;
-                    // Slightly more conservative weight for Lat G to handle track variations
-                    //this might be a mistake, but if going up, go up quickly, if going down go down slowly
                     if (learnedMaxLatG < lapLatAverage)
                         learnedMaxLatG = (learnedMaxLatG * 0.6f) + (lapLatAverage * 0.4f);
-                        
-                    logger.info(String.format("Lap End - New Max Lateral G: %7.2f", learnedMaxLatG));
                 } 
 
-                // Reset per-lap accumulators
-                sustainedLongCount = 0;
-                pendingHighLong = 0.0f;
-                lapLatSum = 0.0f;
-                lapLatValidEvents = 0;
+                sustainedLongCount = 0; pendingHighLong = 0.0f;
+                lapLatSum = 0.0f; lapLatValidEvents = 0;
                 sustainedLatCount = 0;
 
                 saveCurrentProfile();
@@ -174,29 +258,32 @@ public class CoachPhysics {
         if (trackMap == null || nextZoneIndex >= trackMap.size()) return false;
         
         BrakingZone zone = trackMap.get(nextZoneIndex);
-        
-        // Calculate Apex Speed based on learned Lateral capability
         double latMultiplier = (double)learnedMaxLatG / refMaxLatG;
         double adjApexSpeed = zone.getApexSpeed() * Math.sqrt(latMultiplier);
         
-        // Zone Exit Logic
+        distanceToNextApex = zone.getLocationMeters() - snapshot.distance(); 
         if (snapshot.distance() > zone.getLocationMeters() || snapshot.speed() <= adjApexSpeed + 1.0) {
             if (snapshot.distance() > zone.getLocationMeters() - 50.0) {
+                logger.info(String.format("Turn %s finished at %7.1f meters",
+                    zone.getId(), snapshot.distance()));
+                startChirp = false;
                 nextZoneIndex++;
-                logger.info(String.format("Zone %s finished at %7.2f meters", zone.getId(), snapshot.distance()));
                 logZoneStart = true;
                 return false;
             }
         }
         
-        // Calculate Braking Trigger Point
         double localDecel = (zone.getBaselineLongG() * learnedMaxLongG) * 9.80665;
         double brakingDist = (Math.pow(snapshot.speed(), 2) - Math.pow(adjApexSpeed, 2)) / (2 * localDecel);
         double triggerPoint = zone.getLocationMeters() - (brakingDist + (snapshot.speed() * reactionTime));
 
         if ((snapshot.distance() >= triggerPoint) && logZoneStart) {
             logZoneStart = false;
-            logger.info(String.format("Zone: %s started chirp at: %7.2f meters, speed: %7.2f target speed %7.2f target braking distance %7.2f meters", zone.getId(), snapshot.distance(), snapshot.speed(), adjApexSpeed, brakingDist));
+        }
+        if (snapshot.distance() >= triggerPoint && !startChirp) {
+            startChirp = true;
+            logger.info(String.format("Turn %s chirp started at %7.1f m, speed %7.1f target speed %7.1f distance to apex %7.1f m",
+                zone.getId(), snapshot.distance(), snapshot.speed(), adjApexSpeed, distanceToNextApex));
         }
         return (snapshot.distance() >= triggerPoint);
     }
@@ -207,7 +294,6 @@ public class CoachPhysics {
             double latMultiplier = (double)learnedMaxLatG / refMaxLatG;
             double adjApexSpeed = zone.getApexSpeed() * Math.sqrt(latMultiplier);
             double speedDelta = snapshot.speed() - adjApexSpeed;
-            
             if (speedDelta > 0) {
                 double freq = TARGET_PITCH * Math.pow(2, (speedDelta / MAX_DISPARITY));
                 mixer.setChirpFreq(freq);
@@ -231,31 +317,37 @@ public class CoachPhysics {
 
     public float getUnderDrivenVolume(TelemetrySnapshot snapshot) {
         if (snapshot.throttle() > 0.95 || snapshot.speed() < 10.0f) return 0.0f;
-        double slip = Math.abs(calculateBodySlip(snapshot));
+        double slip = calculateSlipPercentage(snapshot);
         if (Math.abs(snapshot.gLat() / G_TO_MS2) < 0.5 || slip >= limitUnderDriven) return 0.0f;
         return (float) ((limitUnderDriven - slip) / limitUnderDriven);
     }
     
     public float getOverDrivenVolume(TelemetrySnapshot snapshot) {
-        double slip = Math.abs(calculateBodySlip(snapshot));
+        double slip = calculateSlipPercentage(snapshot);
         if (slip <= limitOverDriven) return 0.0f;
         if (slip >= limitInstability) return 1.0f;
         return (float) ((slip - limitOverDriven) / (limitInstability - limitOverDriven));
     }
 
-    public double calculateBodySlip(TelemetrySnapshot snapshot) {
-        if (snapshot.speed() < 1.0f) return 0.0;
-        // atan2 returns radians, converting to degrees for easier threshold comparison
-        return Math.toDegrees(Math.atan2(snapshot.vX(), snapshot.vZ()));
-    }
+    public float getLastBrakeBlendScore() { return lastBrakeBlendScore; }
+    public float getLastThrottleBlendScore() { return lastThrottleBlendScore; }
 
     public void analyzeDrivingStyle(TelemetrySnapshot snapshot) {
-        double slip = Math.abs(calculateBodySlip(snapshot));
+        double slip = calculateSlipPercentage(snapshot);
         double currentDist = snapshot.distance();
         if (snapshot.throttle() > 0.95 && slip < (limitUnderDriven * 0.5) && Math.abs(snapshot.gLat() / G_TO_MS2) > 0.5) {
             if (Math.abs(currentDist - lastTuningNoteDistance) > 100.0) {
                 lastTuningNoteDistance = currentDist;
             }
         }
+    }
+
+    public String getCornerScore() {
+        String text = "";
+        if (!sayCornerScore.equals("") && distanceToNextApex > STRAIGHTAWAY) {
+            text = sayCornerScore;
+            sayCornerScore = "";
+        }
+        return text;
     }
 }
