@@ -199,14 +199,14 @@ public class CoachPhysics {
         lastBrakeBlendScore = (entrySampleCount > 5) ? (entryGSumSum / (float)entrySampleCount) * 100.0f : 0.0f;
         lastThrottleBlendScore = (exitSampleCount > 5) ? (exitGSumSum / (float)exitSampleCount) * 100.0f : 0.0f;
         
-        logger.info(String.format("Zone %s | Brake: %.1f%% | Throttle: %.1f%%", 
+        logger.info(String.format("Zone %s | Entry: %.1f%% | Exit: %.1f%%", 
                     zoneId, (double)lastBrakeBlendScore, (double)lastThrottleBlendScore));
-        this.sayCornerScore = String.format("T%d brake %.0f percent",
+        this.sayCornerScore = String.format("T%d Entry %.0f percent",
             scoringZoneIndex + 1,
             (double)lastBrakeBlendScore);
         
         if (lastThrottleBlendScore != 0) {
-            this.sayCornerScore = String.format("%s throttle %.0f percent", 
+            this.sayCornerScore = String.format("%s Exit %.0f percent", 
                 this.sayCornerScore,
                 lastThrottleBlendScore
             );
@@ -227,67 +227,111 @@ public class CoachPhysics {
         return Math.abs(Math.tan(Math.atan2(snapshot.vX(), snapshot.vZ()))) * 100.0;
     }
 
+    
     public boolean shouldChirp(TelemetrySnapshot snapshot, float reactionTime) {
+        
+        // -----------------------------------------------------------------------
+        // LAP RESET: triggers when distance wraps back near zero
+        // -----------------------------------------------------------------------
         if (snapshot.distance() < 10.0) {
             if (lapSavePending) {
-                nextZoneIndex = 0;
-                startChirp = false;
+                nextZoneIndex    = 0;
+                scoringZoneIndex = 0;  // keep in sync — was missing in original
+                startChirp       = false;
                 
                 if (sustainedLongCount > SUSTAINED_PACKET_THRESHOLD) {
-                    float lapLongAverage = pendingHighLong / (float)sustainedLongCount;
+                    float lapLongAverage = pendingHighLong / (float) sustainedLongCount;
                     learnedMaxLongG = (learnedMaxLongG * 0.3f) + (lapLongAverage * 0.7f);
                 }
-
+                
                 if (lapLatValidEvents > 0) {
-                    float lapLatAverage = lapLatSum / (float)lapLatValidEvents;
+                    float lapLatAverage = lapLatSum / (float) lapLatValidEvents;
                     if (learnedMaxLatG < lapLatAverage)
                         learnedMaxLatG = (learnedMaxLatG * 0.6f) + (lapLatAverage * 0.4f);
-                } 
-
+                }
+                
                 sustainedLongCount = 0; pendingHighLong = 0.0f;
-                lapLatSum = 0.0f; lapLatValidEvents = 0;
+                lapLatSum = 0.0f;       lapLatValidEvents = 0;
                 sustainedLatCount = 0;
-
+                
                 saveCurrentProfile();
-                lapSavePending = false; 
+                lapSavePending = false;
             }
-        } else { 
-            lapSavePending = true; 
+        } else {
+            lapSavePending = true;
         }
-            
+        
         if (trackMap == null || nextZoneIndex >= trackMap.size()) return false;
         
-        BrakingZone zone = trackMap.get(nextZoneIndex);
-        double latMultiplier = (double)learnedMaxLatG / refMaxLatG;
-        double adjApexSpeed = zone.getApexSpeed() * Math.sqrt(latMultiplier);
+        // -----------------------------------------------------------------------
+        // HARD ADVANCE: sweep forward past any zones the car has already cleared.
+        // Catches zones missed when braking window was never entered —
+        // e.g. T4 at 890.8m when car is full throttle from 858m,
+        // or the entire T5 sweeper if approach speed never exceeded adjApexSpeed.
+        // The while loop handles multiple consecutive missed zones in one packet.
+        // -----------------------------------------------------------------------
+        while (nextZoneIndex < trackMap.size()) {
+            BrakingZone currentZone = trackMap.get(nextZoneIndex);
+            if (snapshot.distance() > currentZone.getLocationMeters() + APEX_WINDOW) {
+                logger.info("Zone {} auto-advanced at {:.1f}m (apex window missed)",
+                    currentZone.getId(), snapshot.distance());
+                startChirp   = false;
+                logZoneStart = true;
+                nextZoneIndex++;
+            } else {
+                break;
+            }
+        }
         
-        distanceToNextApex = zone.getLocationMeters() - snapshot.distance(); 
-        if (snapshot.distance() > zone.getLocationMeters() || snapshot.speed() <= adjApexSpeed + 1.0) {
+        // Guard after potential advance — may have run off end of zone list
+        if (nextZoneIndex >= trackMap.size()) return false;
+        
+        // Re-fetch zone and recalculate after possible advance
+        BrakingZone zone     = trackMap.get(nextZoneIndex);
+        double latMultiplier = (double) learnedMaxLatG / refMaxLatG;
+        double adjApexSpeed  = zone.getApexSpeed() * Math.sqrt(latMultiplier);
+        
+        distanceToNextApex = zone.getLocationMeters() - snapshot.distance();
+        
+        // -----------------------------------------------------------------------
+        // NORMAL ZONE EXIT: car reached or is slow enough near the apex
+        // -----------------------------------------------------------------------
+        if (snapshot.distance() > zone.getLocationMeters()
+                || snapshot.speed() <= adjApexSpeed + 1.0) {
             if (snapshot.distance() > zone.getLocationMeters() - 50.0) {
                 logger.info(String.format("Turn %s finished at %7.1f meters",
                     zone.getId(), snapshot.distance()));
-                startChirp = false;
+                startChirp   = false;
                 nextZoneIndex++;
                 logZoneStart = true;
                 return false;
             }
         }
         
-        double localDecel = (zone.getBaselineLongG() * learnedMaxLongG) * 9.80665;
-        double brakingDist = (Math.pow(snapshot.speed(), 2) - Math.pow(adjApexSpeed, 2)) / (2 * localDecel);
-        double triggerPoint = zone.getLocationMeters() - (brakingDist + (snapshot.speed() * reactionTime));
-
-        if ((snapshot.distance() >= triggerPoint) && logZoneStart) {
+        // -----------------------------------------------------------------------
+        // CHIRP TRIGGER: calculate braking distance and fire if past trigger point
+        // -----------------------------------------------------------------------
+        double localDecel    = (zone.getBaselineLongG() * learnedMaxLongG) * 9.80665;
+        double brakingDist   = (Math.pow(snapshot.speed(), 2) - Math.pow(adjApexSpeed, 2))
+                                / (2 * localDecel);
+        double triggerPoint  = zone.getLocationMeters()
+                                - (brakingDist + (snapshot.speed() * reactionTime));
+        
+        if (snapshot.distance() >= triggerPoint && logZoneStart) {
             logZoneStart = false;
         }
+        
         if (snapshot.distance() >= triggerPoint && !startChirp) {
             startChirp = true;
-            logger.info(String.format("Turn %s chirp started at %7.1f m, speed %7.1f target speed %7.1f distance to apex %7.1f m",
-                zone.getId(), snapshot.distance(), snapshot.speed(), adjApexSpeed, distanceToNextApex));
+            logger.info(String.format(
+                "Turn %s chirp started at %7.1f m, speed %7.1f target speed %7.1f distance to apex %7.1f m",
+                zone.getId(), snapshot.distance(), snapshot.speed(),
+                adjApexSpeed, distanceToNextApex));
         }
+        
         return (snapshot.distance() >= triggerPoint);
     }
-
+    
     public void prepareChirp(TelemetrySnapshot snapshot, AudioMixer mixer) {
         if (trackMap != null && nextZoneIndex < trackMap.size()) {
             BrakingZone zone = trackMap.get(nextZoneIndex);
