@@ -526,7 +526,7 @@ public  class AssettoCorsaSMTelemetry  implements iTelemetry, ICoachFrame {
                 graFx.getCompletedLaps(), // lap
                 graFx.getPosition(), // position
                 (float) graFx.getLastTimeMs() / 1000, // last lap time
-                (graFx.getBestTimeMs() == graFx.getLastTimeMs() ? "green" : String.format(" %5.2f", (float)(graFx.getLastTimeMs() - graFx.getBestTimeMs()/1000))) // best lap or not
+                (graFx.getBestTimeMs() == graFx.getLastTimeMs() ? "green" : String.format(" %5.2f", (float)(graFx.getLastTimeMs() - graFx.getBestTimeMs()/1000))) // best lap (green)  or not
             );
             
         }
