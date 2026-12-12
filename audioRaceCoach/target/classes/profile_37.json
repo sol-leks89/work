@@ -1,0 +1,106 @@
+{
+  "referenceTrackOrdinal": 37,
+  "referenceCarOrdinal": 2299,
+  "referenceMaxLatG": 1,
+  "referenceMaxLongG": 1,
+  "zones": [
+    {
+      "id": "T1 First Turn",
+      "locationMeters": 407,
+      "apexSpeed": 30,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T2 First Turn",
+      "locationMeters": 562.6,
+      "apexSpeed": 22,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T3 S Curve 1",
+      "locationMeters": 829.4,
+      "apexSpeed": 29,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T6 S Curve 4",
+      "locationMeters": 1217.7,
+      "apexSpeed": 24,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T7 Dunlop Curve",
+      "locationMeters": 1469.4,
+      "apexSpeed": 28,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T8 Degner 1",
+      "locationMeters": 2014.4,
+      "apexSpeed": 21,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T9 Degner 2",
+      "locationMeters": 2173,
+      "apexSpeed": 18,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T10 110R",
+      "locationMeters": 2498,
+      "apexSpeed": 30,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T10 Hairpin",
+      "locationMeters": 2634,
+      "apexSpeed": 10,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T12",
+      "locationMeters": 2909,
+      "apexSpeed": 99,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T13 Spoon",
+      "locationMeters": 3526,
+      "apexSpeed": 27,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T14 Spoon",
+      "locationMeters": 3713,
+      "apexSpeed": 18,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T15 130 R",
+      "locationMeters": 4693,
+      "apexSpeed": 36.97,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    },
+    {
+      "id": "T16 Casio Triangle",
+      "locationMeters": 5117,
+      "apexSpeed": 10,
+      "baselineLatG": 0.85,
+      "baselineLongG": 0.5
+    }
+  ]
+}

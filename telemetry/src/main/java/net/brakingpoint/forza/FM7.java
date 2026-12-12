@@ -17,6 +17,7 @@ public class FM7 extends forza implements Serializable, ICoachFrame  {
   static int offThrottleCounter = 0;
   static int previousAccel = 255; 
   static int raceLap = 999;
+  static float prevDistanceTraveled = 999999;
 
   boolean newFile = true;
   
@@ -130,24 +131,29 @@ int Gear;
     i = 312;
     // META data dont update the statics unless we are in a race.
     if (IsRaceOn == 1) {
-      if (LapNumber0 < raceLap /* && LapNumber0 == 0*/) 
+      if ((LapNumber0 < raceLap ) || (DistanceTraveled < 3 && DistanceTraveled  < prevDistanceTraveled))  {
       newFile = true;
+      raceLap =999;
+      }
       else
       newFile = false;
+      
+      prevDistanceTraveled = DistanceTraveled;
       
       if (raceLap !=LapNumber0) { // new lap
         System.out.println("Lap Number: " +LapNumber0 + ", raceLap: " + raceLap + ", newFile: " + newFile);
         
         if (LastLap > 0) {
-          lapBoard = String.format("Lap %d, P%d, %7.1f, %s",
+          lapBoard = String.format("Lap %d, P%d, %7.1f, %s %s",
             raceLap,
             RacePosition,
             LastLap,
-            LastLap == BestLap? "green": ""
+            LastLap == BestLap? "green": String.format("%7.1f seconds", BestLap - LastLap),
+            Fuel < .125 ? "LowFuel" : ""
           );
         }
         else {
-          lapBoard = String.format("Good luck out there starting P%d", RacePosition);
+          lapBoard = String.format("Good luck out there!");
         }
         
         

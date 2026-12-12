@@ -1,0 +1,37 @@
+{
+  "referenceCarOrdinal" : 3798,
+  "referenceTrackOrdinal" : 1661,
+  "referenceMaxLatG" : 1.845363736152649,
+  "referenceMaxLongG" : 1.1197535991668701,
+  "zones" : [ {
+    "id" : "Turn 1 (Big Left)",
+    "locationMeters" : 350.5,
+    "apexSpeed" : 32.0,
+    "baselineLongG" : 0.72,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 2 (Infield Entry)",
+    "locationMeters" : 715.0,
+    "apexSpeed" : 27.0,
+    "baselineLongG" : 0.8,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 3 (Hairpin)",
+    "locationMeters" : 830.0,
+    "apexSpeed" : 14.0,
+    "baselineLongG" : 0.8,
+    "baselineLatG" : 0.8
+  }, {
+    "id" : "Turn 3 (Hairpin)",
+    "locationMeters" : 890.8,
+    "apexSpeed" : 15.4,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.8
+  }, {
+    "id" : "Turn 4 (Final Sweeper)",
+    "locationMeters" : 1250.0,
+    "apexSpeed" : 32.0,
+    "baselineLongG" : 0.65,
+    "baselineLatG" : 0.88
+  } ]
+}

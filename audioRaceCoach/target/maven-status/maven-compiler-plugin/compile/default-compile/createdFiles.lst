@@ -1,0 +1,11 @@
+net/brakingpoint/trackInfo/BrakingZone.class
+net/brakingpoint/speech/TTSEngine$Platform.class
+net/brakingpoint/audio/AudioMixer.class
+net/brakingpoint/speech/SpeechPriority.class
+net/brakingpoint/speech/VoiceCoach.class
+net/brakingpoint/telemetryWriter/TelemetryWriter.class
+net/brakingpoint/audioRaceCoach/audioRaceCoach.class
+net/brakingpoint/coachingHelpers/CoachPhysics.class
+net/brakingpoint/speech/TTSEngine.class
+net/brakingpoint/trackInfo/TrackMarker.class
+net/brakingpoint/speech/VoiceCoach$SpeechMessage.class

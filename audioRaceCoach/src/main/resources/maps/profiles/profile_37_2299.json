@@ -1,0 +1,97 @@
+{
+  "referenceCarOrdinal" : 2299,
+  "referenceTrackOrdinal" : 37,
+  "referenceMaxLatG" : 1.4900000095367432,
+  "referenceMaxLongG" : 0.8732771873474121,
+  "zones" : [ {
+    "id" : "Turn 1/2",
+    "locationMeters" : 381.5,
+    "apexSpeed" : 24.1,
+    "baselineLongG" : 0.82,
+    "baselineLatG" : 1.18
+  }, {
+    "id" : "Turn 3 (Esses 1)",
+    "locationMeters" : 775.3,
+    "apexSpeed" : 30.3,
+    "baselineLongG" : 0.28,
+    "baselineLatG" : 1.05
+  }, {
+    "id" : "Turn 4 (Esses 2)",
+    "locationMeters" : 881.6,
+    "apexSpeed" : 26.2,
+    "baselineLongG" : 0.28,
+    "baselineLatG" : 1.1
+  }, {
+    "id" : "Turn 5 (Esses 3)",
+    "locationMeters" : 1058.8,
+    "apexSpeed" : 26.3,
+    "baselineLongG" : 0.25,
+    "baselineLatG" : 1.12
+  }, {
+    "id" : "Turn 6 (Esses 4)",
+    "locationMeters" : 1202.5,
+    "apexSpeed" : 23.4,
+    "baselineLongG" : 0.25,
+    "baselineLatG" : 1.05
+  }, {
+    "id" : "Turn 7 (Dunlop)",
+    "locationMeters" : 1420.0,
+    "apexSpeed" : 28.5,
+    "baselineLongG" : 0.2,
+    "baselineLatG" : 0.9
+  }, {
+    "id" : "Turn 8 (Degner 1)",
+    "locationMeters" : 1933.5,
+    "apexSpeed" : 31.8,
+    "baselineLongG" : 0.54,
+    "baselineLatG" : 1.41
+  }, {
+    "id" : "Turn 9 (Degner 2)",
+    "locationMeters" : 2110.0,
+    "apexSpeed" : 22.2,
+    "baselineLongG" : 0.87,
+    "baselineLatG" : 1.41
+  }, {
+    "id" : "Turn 11 (Hairpin)",
+    "locationMeters" : 2523.3,
+    "apexSpeed" : 11.9,
+    "baselineLongG" : 0.93,
+    "baselineLatG" : 0.99
+  }, {
+    "id" : "Turn 12 (200R)",
+    "locationMeters" : 3150.0,
+    "apexSpeed" : 32.2,
+    "baselineLongG" : 0.15,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 13 (Spoon Entry)",
+    "locationMeters" : 3450.4,
+    "apexSpeed" : 26.0,
+    "baselineLongG" : 0.54,
+    "baselineLatG" : 1.25
+  }, {
+    "id" : "Turn 14 (Spoon Exit)",
+    "locationMeters" : 3820.0,
+    "apexSpeed" : 22.9,
+    "baselineLongG" : 0.41,
+    "baselineLatG" : 1.15
+  }, {
+    "id" : "Turn 15 (130R)",
+    "locationMeters" : 4586.2,
+    "apexSpeed" : 37.9,
+    "baselineLongG" : 0.3,
+    "baselineLatG" : 0.96
+  }, {
+    "id" : "Turn 16 (Chicane Entry)",
+    "locationMeters" : 5370.4,
+    "apexSpeed" : 17.1,
+    "baselineLongG" : 0.95,
+    "baselineLatG" : 1.21
+  }, {
+    "id" : "Turn 17 (Chicane Exit)",
+    "locationMeters" : 5550.0,
+    "apexSpeed" : 20.5,
+    "baselineLongG" : 0.45,
+    "baselineLatG" : 1.1
+  } ]
+}

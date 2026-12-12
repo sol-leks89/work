@@ -7,6 +7,9 @@ import java.sql.Timestamp;
 import java.security.*;
 import java.time.zone.*;
 
+import net.brakingpoint.telemetryInterfaces.*;
+import net.brakingpoint.forza.*;
+import net.brakingpoint.ACC.*;
 
 public class UDPServer {
   static  int dumpnum = 0;
@@ -41,12 +44,20 @@ public class UDPServer {
       // Send it using the existing serverSocket
       serverSocket.send(echoPacket);
       
-        
-        if (receivePacket.getLength() < 330)
-        forzaBuf = new forzaHorizon5(receivePacket.getData());
-        else
-          forzaBuf = new forzaDash(receivePacket.getData());
-       if (forzaBuf.LogThisPacket()) 
+        switch (receivePacket.getLength()) {
+          case 331:
+            forzaBuf = new forzaDash(receivePacket.getData());
+            break;
+          case 311:
+            forzaBuf = new FM7(receivePacket.getData());
+            break;
+          default:
+            forzaBuf = new forzaHorizon5(receivePacket.getData());
+            break;
+          
+          
+        }
+        if (forzaBuf.LogThisPacket()) 
         {
           if (writer == null) {
             // is this a new race or a continuation?

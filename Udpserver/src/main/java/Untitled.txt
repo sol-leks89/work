@@ -1,0 +1,99 @@
+public interface IForzaDash {
+    // Session and Packet Meta Data
+    public int getIsRaceOn();
+    public int getTimestampMS();
+    public String getFileName();
+    public void setFileName(String fileName);
+
+    // Engine and Physics
+    public float getCurrentEngineRpm();
+    public float getAccelerationX();
+    public float getAccelerationY();
+    public float getAccelerationZ();
+    public float getVelocityX();
+    public float getVelocityY();
+    public float getVelocityZ();
+    public float getAngularVelocityX();
+    public float getAngularVelocityY();
+    public float getAngularVelocityZ();
+    public float getYaw();
+    public float getPitch();
+    public float getRoll();
+
+    // Suspension and Tires
+    public float getNormalizedSuspensionTravelFrontLeft();
+    public float getNormalizedSuspensionTravelFrontRight();
+    public float getNormalizedSuspensionTravelRearLeft();
+    public float getNormalizedSuspensionTravelRearRight();
+    public float getTireSlipRatioFrontLeft();
+    public float getTireSlipRatioFrontRight();
+    public float getTireSlipRatioRearLeft();
+    public float getTireSlipRatioRearRight();
+    public float getWheelRotationSpeedFrontLeft();
+    public float getWheelRotationSpeedFrontRight();
+    public float getWheelRotationSpeedRearLeft();
+    public float getWheelRotationSpeedRearRight();
+    public int getWheelOnRumbleStripFrontLeft();
+    public int getWheelOnRumbleStripFrontRight();
+    public int getWheelOnRumbleStripRearLeft();
+    public int getWheelOnRumbleStripRearRight();
+    public float getWheelInPuddleDepthFrontLeft();
+    public float getWheelInPuddleDepthFrontRight();
+    public float getWheelInPuddleDepthRearLeft();
+    public float getWheelInPuddleDepthRearRight();
+    public float getTireSlipAngleFrontLeft();
+    public float getTireSlipAngleFrontRight();
+    public float getTireSlipAngleRearLeft();
+    public float getTireSlipAngleRearRight();
+    public float getSuspensionTravelMetersFrontLeft();
+    public float getSuspensionTravelMetersFrontRight();
+    public float getSuspensionTravelMetersRearLeft();
+    public float getSuspensionTravelMetersRearRight();
+    public float getTireTempFrontLeft();
+    public float getTireTempFrontRight();
+    public float getTireTempRearLeft();
+    public float getTireTempRearRight();
+    public float getTireWearFrontLeft();
+    public float getTireWearFrontRight();
+    public float getTireWearRearLeft();
+    public float getTireWearRearRight();
+
+    // Position and Speed
+    public float getPositionX();
+    public float getPositionY();
+    public float getPositionZ();
+    public float getSpeed();
+    public float getPower();
+    public float getTorque();
+    public float getDistanceTraveled();
+    public float getFuel();
+
+    // Lap and Race State
+    public float getLastLap();
+    public float getCurrentLap();
+    public float getCurrentRaceTime();
+    public int getLapNumber0();
+    public int getLapNumber1();
+    public int getRacePosition();
+    public int getTrackOrdinal();
+    public int getCarOrdinal();
+    public int getCarPerformanceIndex();
+
+    // Inputs
+    public int getAccel();
+    public int getBrake();
+    public int getClutch();
+    public int getHandBrake();
+    public int getGear();
+    public int getSteer();
+    public int getNormalizedDrivingLine();
+    public int getNormalizedAIBrakeDifference();
+
+    // Custom Calculated Fields (Used in UDPServer logic)
+    public float getLapDistance();
+    public void setLapDistance(float lapDistance);
+    public int getBrakeEvent();
+    public void setBrakeEvent(int brakeEvent);
+    public int getOffThrottleEvent();
+    public void setOffThrottleEvent(int offThrottleEvent);
+}

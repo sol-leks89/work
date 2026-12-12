@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Zone Editor</title>
+    <style>
+        :root {
+            --primary: #005a9c;
+            --success: #28a745;
+            --bg: #f4f4f4;
+            --text: #1a1a1a;
+        }
+        body { 
+            font-family: -apple-system, sans-serif; 
+            background: var(--bg); color: var(--text);
+            margin: 0; padding: 20px; 
+        }
+        header { margin-bottom: 30px; border-bottom: 2px solid #ccc; padding-bottom: 10px; }
+        
+        /* Accessibility: High contrast & Large Touch Targets */
+        .controls { display: flex; gap: 15px; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { 
+            padding: 12px; border: 2px solid #767676; border-radius: 6px; 
+            font-size: 18px; min-height: 44px; /* WCAG Target Size */
+        }
+        button {
+            padding: 12px 24px; font-size: 18px; font-weight: bold;
+            border: none; border-radius: 6px; cursor: pointer;
+            background: var(--primary); color: white; min-height: 48px;
+        }
+        button:focus, input:focus { outline: 4px solid #ffbf47; outline-offset: 2px; }
+        .save-btn { background: var(--success); margin-top: 20px; width: 100%; }
+
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+        th { background: #333; color: white; padding: 12px; text-align: left; }
+        td { border: 1px solid #ddd; padding: 8px; }
+        .num-cell input { width: 80px; }
+        
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Track Profile Manager</h1>
+</header>
+
+<main>
+    <div class="controls">
+        <div>
+            <label for="filename">JSON Filename:</label>
+            <input type="text" id="filename" value="profile_110_1662.json" aria-describedby="file-hint">
+            <p id="file-hint" class="sr-only">Enter the full name of the file located in the data folder</p>
+        </div>
+        <button onclick="loadFile()">Load Data</button>
+    </div>
+
+    <div id="editor" style="display:none;">
+        <div class="controls">
+            <div>
+                <label for="car-id">Car Ordinal:</label>
+                <input type="number" id="car-id">
+            </div>
+            <div>
+                <label for="track-id">Track Ordinal:</label>
+                <input type="number" id="track-id">
+            </div>
+        </div>
+
+        <table aria-label="Zone Editing Table">
+            <thead>
+                <tr>
+                    <th>Zone</th>
+                    <th>Loc (m)</th>
+                    <th>Apex Spd</th>
+                    <th>Long G</th>
+                    <th>Lat G</th>
+                </tr>
+            </thead>
+            <tbody id="zone-body"></tbody>
+        </table>
+        
+        <button class="save-btn" onclick="saveFile()">Save to Raspberry Pi</button>
+    </div>
+</main>
+
+<script>
+    let currentData = null;
+
+    async function loadFile() {
+        const fname = document.getElementById('filename').value;
+        const res = await fetch(`/api/load/${fname}`);
+        if (!res.ok) return alert("File not found in /data folder.");
+        
+        currentData = await res.json();
+        renderEditor();
+    }
+
+    function renderEditor() {
+        document.getElementById('editor').style.display = 'block';
+        document.getElementById('car-id').value = currentData.referenceCarOrdinal;
+        document.getElementById('track-id').value = currentData.referenceTrackOrdinal;
+        
+        const tbody = document.getElementById('zone-body');
+        tbody.innerHTML = '';
+
+        currentData.zones.forEach((zone, i) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${zone.id}</strong></td>
+                    <td class="num-cell"><input type="number" step="0.1" value="${zone.locationMeters}" onchange="updateZone(${i}, 'locationMeters', this.value)"></td>
+                    <td class="num-cell"><input type="number" step="0.01" value="${zone.apexSpeed}" onchange="updateZone(${i}, 'apexSpeed', this.value)"></td>
+                    <td class="num-cell"><input type="number" step="0.01" value="${zone.baselineLongG}" onchange="updateZone(${i}, 'baselineLongG', this.value)"></td>
+                    <td class="num-cell"><input type="number" step="0.01" value="${zone.baselineLatG}" onchange="updateZone(${i}, 'baselineLatG', this.value)"></td>
+                </tr>`;
+        });
+    }
+
+    function updateZone(index, key, value) {
+        currentData.zones[index][key] = parseFloat(value);
+    }
+
+    async function saveFile() {
+        currentData.referenceCarOrdinal = parseInt(document.getElementById('car-id').value);
+        currentData.referenceTrackOrdinal = parseInt(document.getElementById('track-id').value);
+        
+        const fname = document.getElementById('filename').value;
+        const res = await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: fname, content: currentData })
+        });
+
+        if (res.ok) alert("Successfully saved to Pi!");
+        else alert("Save failed.");
+    }
+</script>
+
+</body>
+</html>

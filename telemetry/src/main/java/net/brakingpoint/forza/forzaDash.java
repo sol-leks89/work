@@ -160,7 +160,7 @@ int Gear;
           );
         }
         else {
-          lapBoard = String.format("Good luck out there starting P%d", RacePosition);
+          lapBoard = String.format("Good luck out there ");
         }
         
         raceLap = LapNumber0;

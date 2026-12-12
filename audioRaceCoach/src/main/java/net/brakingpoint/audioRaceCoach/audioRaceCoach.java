@@ -13,8 +13,11 @@ import net.brakingpoint.trackInfo.*;
 import net.brakingpoint.coachingHelpers.*;
 import net.brakingpoint.forza.*;
 import net.brakingpoint.ACC.*;
-import net.brakingpoint.speech.*;
+import net.brakingpoint.AC.*;
 
+import     net.brakingpoint.telemetryWriter.*;
+
+import net.brakingpoint.speech.*;
 import net.brakingpoint.audio.*;
 
 
@@ -26,15 +29,22 @@ public class audioRaceCoach {
     
     private static VoiceCoach voiceCoach = new VoiceCoach();
     
+    private static Mapping physics;
+    private static Mapping graphics;
+    private static Mapping stat;
+    
     
     
     public static void main(String[] args) throws IOException {
         
         CoachPhysics coachPhysics = null;
+        TelemetryWriter tw = new TelemetryWriter();
+        
         int carOrdinal = -1;
         int trackOrdinal = -1;
         int chirpCount = 0;
         String game = "forza";
+        byte[] receiveData = new byte[1024];
         
         if (args.length >= 1)
             game = args[0];
@@ -90,13 +100,11 @@ public class audioRaceCoach {
 
     
         DatagramSocket serverSocket = new DatagramSocket(listenPort);
-        byte[] receiveData = new byte[1024];
-        DatagramPacket receivePacket;
+        DatagramPacket receivePacket = null;
         
         // Move address resolution outside the loop for performance
         InetAddress echoAddress = InetAddress.getByName(echoAddr);
 
-        logger.info("Relay started: Listening on " + listenPort + " -> Forwarding to " + echoAddr + ":" + echoPort);
         
         try {
             String text = "Comm check!";
@@ -108,35 +116,87 @@ public class audioRaceCoach {
             logger.error("Speech failed: " + e.getMessage());
         
         }
+        if (game.toUpperCase().equals("AC")) {
+            logger.info("Accessing AC Shared Memory");
+            stat = null;
+            graphics = null;
+            stat = null;
+            
+            while (stat == null ||
+            physics == null ||
+            graphics == null) {
+                try {
+                    physics =
+                        new Mapping("Local\\acpmf_physics");
+                    graphics =
+                        new Mapping("Local\\acpmf_graphics");
+                    stat =
+                        new Mapping("Local\\acpmf_static");
+                        
+                        
+            
+                } catch (Exception e) {
+                    logger.error("Shared Memory Access  failed: " + e.getMessage());
+                
+                }
+                try {
+                    Thread.sleep(5000);
+                }
+                catch (Exception e) {
+                    logger.error("Sleep error");
+                }
+            }
+        }
+        else {
+            logger.info("Relay started: Listening on " + listenPort + " -> Forwarding to " + echoAddr + ":" + echoPort);
+        }
+        
+            
         
         
-        
-        ACCConnectionManager  accMgr = new ACCConnectionManager();
-        //accMgr.startConnectionLoop(xbox);
 
         while (true) {
-            receivePacket = new DatagramPacket(receiveData, packetSize);
-            serverSocket.receive(receivePacket);
-            //accMgr.setConnected();
-            DatagramPacket echoPacket = new DatagramPacket(
-                receivePacket.getData(),
-                receivePacket.getLength(),
-                echoAddress,
-                echoPort
-            );
-
-            serverSocket.send(echoPacket);
             ICoachFrame cf = null;
-            switch (game) {
+            
+            if (!game.toUpperCase().equals("AC")) {
+                receivePacket = new DatagramPacket(receiveData, packetSize);
+                serverSocket.receive(receivePacket);
+                DatagramPacket echoPacket = new DatagramPacket(
+                    receivePacket.getData(),
+                    receivePacket.getLength(),
+                    echoAddress,
+                    echoPort
+                );
+                
+                serverSocket.send(echoPacket);
+            }
+            else {
+                try {
+                    Thread.sleep(12);
+                    cf = new AssettoCorsaSMTelemetry(physics.read(), graphics.read(), stat.read());
+                    TelemetrySnapshot tmpTS = cf.getTelemetrySnapshot();
+                    //logger.info("Shared memory packet received  lap distance: %7.2f", tmpTS.distance());
+                }
+                catch (Exception e) {
+                    logger.error("Error reading shared memory");
+                }
+                
+            }
+            
+            switch (game.toUpperCase()) {
                 case "ACC":
                     cf = new ACCController(receivePacket.getData()); 
                     break;
-                case "fm7":
+                case "FM7":
                     cf = new FM7(receivePacket.getData(), trackOrdinal);
                     break;
-                default:
+                case "FORZA":
                     cf = (ICoachFrame) new forzaDash(receivePacket.getData());
                     break;
+                case "AC":
+                    break;
+                default:
+                    logger.error("Unknown game");
             }
             if (cf.LogThisPacket() && (writeTelemetry != 0)) {
                 TelemetrySnapshot snapshot = cf.getTelemetrySnapshot();
@@ -174,8 +234,14 @@ public class audioRaceCoach {
                             
                 // 5. Log the state (Optional, for debugging the 'Push')
                 coachPhysics.analyzeDrivingStyle(snapshot);
-                if (cf.getLapBoard() != "" && sayPitBoard) {
-                    voiceCoach.say(cf.getLapBoard());
+                String pitBoard = cf.getLapBoard();
+                if (! pitBoard.equals("") && sayPitBoard) {
+                    voiceCoach.say(pitBoard, SpeechPriority.HIGH);
+                    logger.info(cf.getLapBoard());
+                }
+                String cornerScore = coachPhysics.getCornerScore();
+                if (sayCornerScore && !cornerScore.equals("")) {
+                    voiceCoach.say(cornerScore);
                 }
             }
             else {
@@ -185,12 +251,18 @@ public class audioRaceCoach {
             }
             
         
-            if (writeBytes == 1) {
+            if (writeBytes == 1 && !game.equals("AC")) {
                 PrintByteArray(receivePacket.getData(), receivePacket.getLength());
             }   
-            if (writeTest == 1) {
+            if (writeTest == 1 && !game.equals("AC")) {
                 writeDAT(receivePacket.getData(), receivePacket.getLength());
             }
+            try {
+                tw.WriteTelemetry((iTelemetry) cf);
+            } catch(Exception e) {
+                logger.error(e.getMessage());
+            }
+            
         }
     }
 
@@ -200,7 +272,7 @@ public class audioRaceCoach {
     private static void PrintByteArray(byte arr[], int len) throws IOException {
     int i;
     
-    if (dumpFilename == "") {
+    if (dumpFilename.equals("") ) {
         dumpFilename = "dump-" + TimeStampString() + ".txt";
     }
         
@@ -221,7 +293,7 @@ public class audioRaceCoach {
     writer.close();
 }
 private static void writeDAT(byte arr[], int len) throws IOException {
-    if (DATfilename == "") {
+    if (DATfilename.equals("")) {
         DATfilename = "debug-" + len + "-" + TimeStampString() + ".dat";
     }
     

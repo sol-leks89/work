@@ -1,0 +1,41 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< net.brakingpoint:telemetry-api >-------------------
+[INFO] Building telemetry-api 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ telemetry-api ---
+[INFO] Deleting /Volumes/jimw/work/git/work/telemetry/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ telemetry-api ---
+[INFO] skip non existing resourceDirectory /Volumes/jimw/work/git/work/telemetry/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ telemetry-api ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 13 source files with javac [debug target 17] to target/classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ telemetry-api ---
+[INFO] skip non existing resourceDirectory /Volumes/jimw/work/git/work/telemetry/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ telemetry-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ telemetry-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ telemetry-api ---
+[INFO] Building jar: /Volumes/jimw/work/git/work/telemetry/target/telemetry-api-1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- install:3.1.1:install (default-install) @ telemetry-api ---
+[INFO] Installing /Volumes/jimw/work/git/work/telemetry/pom.xml to /Users/jimweiss/.m2/repository/net/brakingpoint/telemetry-api/1.0-SNAPSHOT/telemetry-api-1.0-SNAPSHOT.pom
+[INFO] Installing /Volumes/jimw/work/git/work/telemetry/target/telemetry-api-1.0-SNAPSHOT.jar to /Users/jimweiss/.m2/repository/net/brakingpoint/telemetry-api/1.0-SNAPSHOT/telemetry-api-1.0-SNAPSHOT.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.756 s
+[INFO] Finished at: 2026-03-23T16:39:47-07:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,61 @@
+{
+  "referenceCarOrdinal" : 1662,
+  "referenceTrackOrdinal" : 0,
+  "referenceMaxLatG" : 1.8655962944030762,
+  "referenceMaxLongG" : 1.1659445762634277,
+  "zones" : [ {
+    "id" : "Turn 2 (Andretti Hairpin)",
+    "locationMeters" : 431.0,
+    "apexSpeed" : 13.0,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 3",
+    "locationMeters" : 750.0,
+    "apexSpeed" : 15.0,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 4",
+    "locationMeters" : 1038.0,
+    "apexSpeed" : 20.0,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 5",
+    "locationMeters" : 1500.0,
+    "apexSpeed" : 21.0,
+    "baselineLongG" : 0.7,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 6",
+    "locationMeters" : 1925.0,
+    "apexSpeed" : 22.0,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 8 (Corkscrew Entry)",
+    "locationMeters" : 2446.0,
+    "apexSpeed" : 10.0,
+    "baselineLongG" : 0.65,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 9 (Rainey Curve)",
+    "locationMeters" : 2712.0,
+    "apexSpeed" : 25.0,
+    "baselineLongG" : 0.7,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 10",
+    "locationMeters" : 2974.0,
+    "apexSpeed" : 14.0,
+    "baselineLongG" : 0.65,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 11",
+    "locationMeters" : 3262.0,
+    "apexSpeed" : 9.0,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  } ]
+}

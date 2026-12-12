@@ -1,0 +1,64 @@
+{
+  "referenceCarOrdinal": 2299,
+  "referenceTrackOrdinal": 880,
+  "referenceMaxLatG": 1.0696983337402344,
+  "referenceMaxLongG": 1.00502347946167,
+  "zones": [
+    {
+      "id": "T1 Big Bend",
+      "locationMeters": 261.5,
+      "apexSpeed": 30,
+      "baselineLongG": 0.4,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T2 Big Bend",
+      "locationMeters": 440,
+      "apexSpeed": 24,
+      "baselineLongG": 0.5,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T3 The Left Hander",
+      "locationMeters": 628,
+      "apexSpeed": 19,
+      "baselineLongG": 0.6,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T4 The Right Hander",
+      "locationMeters": 802,
+      "apexSpeed": 27,
+      "baselineLongG": 0.8,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T4A",
+      "locationMeters": 977,
+      "apexSpeed": 32,
+      "baselineLongG": 0.45,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T5 Uphill",
+      "locationMeters": 1258,
+      "apexSpeed": 29,
+      "baselineLongG": 0.46,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T6 West Bend",
+      "locationMeters": 1614,
+      "apexSpeed": 30,
+      "baselineLongG": 0.57,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T7 Downhill",
+      "locationMeters": 1955,
+      "apexSpeed": 37,
+      "baselineLongG": 0.23,
+      "baselineLatG": 0.85
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+// Simple
+String label = speed > 100 ? "fast" : "slow";
+
+// Nested (readable if kept simple)
+String zone = speed > 150 ? "danger" : speed > 100 ? "warning" : "safe";
+
+// In a method call
+voice.say(isOverSpeed ? "Brake now" : "Carry more speed", SpeechPriority.HIGH);

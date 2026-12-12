@@ -1,0 +1,67 @@
+{
+  "referenceCarOrdinal" : 1281,
+  "referenceTrackOrdinal" : 110,
+  "referenceMaxLatG" : 0.85,
+  "referenceMaxLongG" : .75,
+  "zones" : [ {
+    "id" : "Turn 1 (Elf)",
+    "locationMeters" : 687.8,
+    "apexSpeed" : 26.25,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 3 (Curvone)",
+    "locationMeters" : 1009.1,
+    "apexSpeed" : 40.25,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 4 (Repsol)",
+    "locationMeters" : 1548.2,
+    "apexSpeed" : 32.78,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 5 (Seat)",
+    "locationMeters" : 2014.2,
+    "apexSpeed" : 15.44,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 7",
+    "locationMeters" : 2394,
+    "apexSpeed" : 24,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 9 (Campsa)",
+    "locationMeters" : 2757.2,
+    "apexSpeed" : 29.09,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 10 (La Caixa)",
+    "locationMeters" : 3365.1,
+    "apexSpeed" : 25.83,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 11",
+    "locationMeters" : 3621.5,
+    "apexSpeed" : 25.78,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 13",
+    "locationMeters" : 4005.0,
+    "apexSpeed" : 33.41,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+  }, {
+    "id" : "Turn 14 (Final)",
+    "locationMeters" : 4211.9,
+    "apexSpeed" : 30.76,
+    "baselineLongG" : 0.75,
+    "baselineLatG" : 0.85
+    } ]
+}

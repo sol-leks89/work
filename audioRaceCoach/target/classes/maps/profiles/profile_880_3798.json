@@ -1,0 +1,64 @@
+{
+  "referenceCarOrdinal": 3798,
+  "referenceTrackOrdinal": 880,
+  "referenceMaxLatG": 1.9108754396438599,
+  "referenceMaxLongG": 1.3323103189468384,
+  "zones": [
+    {
+      "id": "T1",
+      "locationMeters": 261.5,
+      "apexSpeed": 30,
+      "baselineLongG": 0.4,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T2",
+      "locationMeters": 440,
+      "apexSpeed": 24,
+      "baselineLongG": 0.5,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T3",
+      "locationMeters": 628,
+      "apexSpeed": 19,
+      "baselineLongG": 0.6,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T4",
+      "locationMeters": 802,
+      "apexSpeed": 27,
+      "baselineLongG": 0.8,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T5",
+      "locationMeters": 977,
+      "apexSpeed": 32,
+      "baselineLongG": 0.45,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T6",
+      "locationMeters": 1258,
+      "apexSpeed": 29,
+      "baselineLongG": 0.46,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T7",
+      "locationMeters": 1614,
+      "apexSpeed": 30,
+      "baselineLongG": 0.5,
+      "baselineLatG": 0.85
+    },
+    {
+      "id": "T8",
+      "locationMeters": 1955,
+      "apexSpeed": 37,
+      "baselineLongG": 0.23,
+      "baselineLatG": 0.85
+    }
+  ]
+}

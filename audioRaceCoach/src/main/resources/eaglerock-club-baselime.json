@@ -1,0 +1,36 @@
+{
+  "referenceCarOrdinal": 3341,
+  "referenceTrackOrdinal": 31,
+  "referenceMaxLatG": 1.15,
+  "referenceMaxLongG": 1.35,
+  "zones": [
+    {
+      "id": "T1_Banked_Entry",
+      "locationMeters": 185.2,
+      "apexSpeed": 45.1,
+      "baselineLongG": 1.55,
+      "baselineLatG": 1.25
+    },
+    {
+      "id": "T2_Infield_Kink",
+      "locationMeters": 512.4,
+      "apexSpeed": 33.8,
+      "baselineLongG": 1.25,
+      "baselineLatG": 1.10
+    },
+    {
+      "id": "T3_Hairpin_Flat",
+      "locationMeters": 892.1,
+      "apexSpeed": 16.2,
+      "baselineLongG": 1.15,
+      "baselineLatG": 0.95
+    },
+    {
+      "id": "T4_Exit_Chicane",
+      "locationMeters": 1245.5,
+      "apexSpeed": 24.5,
+      "baselineLongG": 1.20,
+      "baselineLatG": 1.05
+    }
+  ]
+}
